@@ -24,6 +24,11 @@ they come back as `application/octet-stream`.
 Small packs stay in Geyser's `packs/` folder: FuseDungeons-MushroomFix, GeyserDisplayEntityPack,
 GeyserOptionalPack.
 
+> [!WARNING]
+> **ModelEngine ya no se actualiza solo.** Cada vez que cambies modelos, copiá el `generated_pack.zip` nuevo a
+> `_incoming/`, corré el script, pusheá y reiniciá. Si no, los jugadores de Bedrock ven los modelos viejos.
+> (Geyser tiene `auto-load: false` en la extensión de ModelEngine, así que solo manda la copia de este repo.)
+
 ### Updating a pack
 
 1. Copy the new files from Geyser into `_incoming/` (same names as on the server; ModelEngine's pack goes in

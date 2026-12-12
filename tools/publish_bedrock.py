@@ -113,6 +113,10 @@ def main() -> None:
     for u in urls:
         print(f"        - {u}")
 
+    print("\nRECORDATORIO: ModelEngine ya no se actualiza solo. Si cambiaste modelos, copiá el generated_pack.zip\n"
+          "nuevo a _incoming/extensions/geysermodelengineextension/ResourcePack/, corré este script, pusheá y\n"
+          "reiniciá Geyser. Si no, los jugadores de Bedrock ven los modelos viejos.")
+
 
 if __name__ == "__main__":
     main()
