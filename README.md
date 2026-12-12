@@ -20,7 +20,6 @@ they come back as `application/octet-stream`.
 | GeyserModelEngine | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/GeyserModelEngine.zip |
 | FuseCrates Items | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/FuseCrates-Items.zip |
 | unicodes_guis | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/unicodes_guis.zip |
-
 | FuseDungeons MushroomFix | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/FuseDungeons-MushroomFix.zip |
 | GeyserDisplayEntityPack | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/GeyserDisplayEntityPack.zip |
 | GeyserOptionalPack | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/GeyserOptionalPack.zip |
