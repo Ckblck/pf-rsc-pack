@@ -74,6 +74,7 @@ def write_zip(path: str, manifest: dict, files: dict[str, bytes]) -> None:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # accents in the reminder survive pipes on Windows
     src = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "_incoming"))
     os.makedirs(OUT, exist_ok=True)
     urls = []
