@@ -36,12 +36,21 @@ PACKS = {
     "FuseDungeons-MushroomFix.mcpack": "FuseDungeons-MushroomFix.zip",
     "GeyserDisplayEntityPack.mcpack": "GeyserDisplayEntityPack.zip",
     "GeyserOptionalPack.mcpack": "GeyserOptionalPack.zip",
+    # Geyser's cache/player_skulls.mcpack. Geyser still makes it on every start, so GeyserDisplayEntity's
+    # packs.skip-local-packs must name it. Its UUID changes when the custom skulls change: publish it again then.
+    "player_skulls.mcpack": "player_skulls.zip",
 }
 
 
 def read_zip(path: str) -> tuple[dict, dict[str, bytes]]:
     with zipfile.ZipFile(path) as z:
         files = {i.filename: z.read(i) for i in z.infolist() if not i.is_dir()}
+    # Geyser's player_skulls.mcpack keeps everything in one top-level folder; Geyser accepts that, but a pack
+    # downloaded by the client from a URL is safest with manifest.json at the top
+    tops = {name.split("/", 1)[0] for name in files}
+    if "manifest.json" not in files and len(tops) == 1 and f"{next(iter(tops))}/manifest.json" in files:
+        prefix = next(iter(tops)) + "/"
+        files = {name[len(prefix):]: data for name, data in files.items()}
     if "manifest.json" not in files:
         sys.exit(f"ERROR: {path} has no manifest.json at the top level")
     # Bedrock manifests may carry comments or trailing commas; the ones here are plain JSON

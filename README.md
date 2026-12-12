@@ -24,6 +24,7 @@ they come back as `application/octet-stream`.
 | FuseDungeons MushroomFix | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/FuseDungeons-MushroomFix.zip |
 | GeyserDisplayEntityPack | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/GeyserDisplayEntityPack.zip |
 | GeyserOptionalPack | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/GeyserOptionalPack.zip |
+| player_skulls (Geyser's generated skull pack) | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/player_skulls.zip |
 
 > [!IMPORTANT]
 > **Every** pack must come from a URL. If even one pack is sent from Geyser's own disk (`packs/`, an extension, or
@@ -34,6 +35,11 @@ they come back as `application/octet-stream`.
 > **ModelEngine ya no se actualiza solo.** Cada vez que cambies modelos, copiá el `generated_pack.zip` nuevo a
 > `_incoming/`, corré el script, pusheá y reiniciá. Si no, los jugadores de Bedrock ven los modelos viejos.
 > (Geyser tiene `auto-load: false` en la extensión de ModelEngine, así que solo manda la copia de este repo.)
+
+> [!WARNING]
+> **Skulls custom:** Geyser sigue generando `cache/player_skulls.mcpack` en cada arranque, y la extensión
+> GeyserDisplayEntity lo descarta (`packs.skip-local-packs`). Si cambiás las skulls custom de Geyser, copiá el
+> `player_skulls.mcpack` nuevo a `_incoming/`, corré el script, pusheá y reiniciá. Si no, las skulls nuevas se ven mal en Bedrock.
 
 ### Updating a pack
 
