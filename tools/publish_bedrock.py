@@ -31,6 +31,11 @@ PACKS = {
     "extensions/geysermodelengineextension/ResourcePack/generated_pack.zip": "GeyserModelEngine.zip",
     "FuseCrates-Items.mcpack": "FuseCrates-Items.zip",
     "unicodes_guis.mcpack": "unicodes_guis.zip",
+    # Small, but they must be URL packs too: one pack sent from Geyser's own disk makes Geyser send every pack
+    # that way ("Mixing pack codecs will result in all UrlPackCodec delivered packs to fall back to non-cdn delivery")
+    "FuseDungeons-MushroomFix.mcpack": "FuseDungeons-MushroomFix.zip",
+    "GeyserDisplayEntityPack.mcpack": "GeyserDisplayEntityPack.zip",
+    "GeyserOptionalPack.mcpack": "GeyserOptionalPack.zip",
 }
 
 

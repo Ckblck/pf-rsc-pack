@@ -21,8 +21,14 @@ they come back as `application/octet-stream`.
 | FuseCrates Items | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/FuseCrates-Items.zip |
 | unicodes_guis | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/unicodes_guis.zip |
 
-Small packs stay in Geyser's `packs/` folder: FuseDungeons-MushroomFix, GeyserDisplayEntityPack,
-GeyserOptionalPack.
+| FuseDungeons MushroomFix | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/FuseDungeons-MushroomFix.zip |
+| GeyserDisplayEntityPack | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/GeyserDisplayEntityPack.zip |
+| GeyserOptionalPack | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/GeyserOptionalPack.zip |
+
+> [!IMPORTANT]
+> **Every** pack must come from a URL. If even one pack is sent from Geyser's own disk (`packs/`, an extension, or
+> Geyser's generated `player_skulls.mcpack`), Geyser logs "Mixing pack codecs..." and sends **all** packs through the
+> slow game connection. Geyser's `packs/` folder must stay empty.
 
 > [!WARNING]
 > **ModelEngine ya no se actualiza solo.** Cada vez que cambies modelos, copiá el `generated_pack.zip` nuevo a
