@@ -1,5 +1,35 @@
 ﻿# pf-rsc-pack
 
-PlayFuse Java resource pack, served as a direct download.
+PlayFuse resource packs, served as direct downloads.
+
+## Java
 
 Download: https://github.com/Ckblck/pf-rsc-pack/raw/refs/heads/main/java.zip
+
+## Bedrock (Geyser `resource-pack-urls`)
+
+Bedrock players download these over HTTPS instead of through the NetherNet game connection, which is slow
+for large packs. Geyser accepts a remote pack only if the response is exactly `Content-Type: application/zip`
+with the right `Content-Length`. `raw.githubusercontent.com` sends both. GitHub Release assets do not:
+they come back as `application/octet-stream`.
+
+| Pack | URL |
+|---|---|
+| PF_main | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/PF_main.zip |
+| FuseDungeons Vault | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/FuseDungeons-Vault.zip |
+| GeyserModelEngine | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/GeyserModelEngine.zip |
+| FuseCrates Items | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/FuseCrates-Items.zip |
+| unicodes_guis | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/unicodes_guis.zip |
+
+Small packs stay in Geyser's `packs/` folder: FuseDungeons-MushroomFix, GeyserDisplayEntityPack,
+GeyserOptionalPack.
+
+### Updating a pack
+
+1. Copy the new files from Geyser into `_incoming/` (same names as on the server; ModelEngine's pack goes in
+   `_incoming/extensions/geysermodelengineextension/ResourcePack/generated_pack.zip`).
+2. `python tools/publish_bedrock.py`. A pack whose content changed gets a higher version in its
+   `manifest.json`, because Bedrock clients cache packs by UUID + version.
+3. Commit and push `bedrock/`.
+4. Wait about 5 minutes (raw.githubusercontent.com caches for 300 s), then restart Geyser.
+   Geyser downloads remote packs once, at startup.

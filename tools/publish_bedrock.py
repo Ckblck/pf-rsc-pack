@@ -1,0 +1,118 @@
+"""Copy the Bedrock packs from a Geyser export into bedrock/ and print the Geyser config block.
+
+Usage:
+  python tools/publish_bedrock.py [source_dir]      (default: _incoming)
+
+What it does for each pack in PACKS:
+  * reads it from source_dir (Geyser's packs/ files, plus ModelEngine's generated_pack.zip)
+  * compares its files with the copy already in bedrock/ (manifest.json and zip timestamps are ignored)
+  * if the content changed, writes it to bedrock/<name>.zip with a higher version in manifest.json,
+    because Bedrock clients cache packs by UUID + version and would keep the old copy otherwise
+  * prints the resource-pack-urls block for Geyser's config.yml
+
+It does not commit or push. Run `git add bedrock && git commit && git push` after checking the output.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sys
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "bedrock")
+RAW = "https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/"
+
+# source file (relative to source_dir) -> published name in bedrock/
+PACKS = {
+    "PF_main.mcpack": "PF_main.zip",
+    "zFuseDungeons-Vault-Bedrock.mcpack": "FuseDungeons-Vault.zip",
+    "extensions/geysermodelengineextension/ResourcePack/generated_pack.zip": "GeyserModelEngine.zip",
+    "FuseCrates-Items.mcpack": "FuseCrates-Items.zip",
+    "unicodes_guis.mcpack": "unicodes_guis.zip",
+}
+
+
+def read_zip(path: str) -> tuple[dict, dict[str, bytes]]:
+    with zipfile.ZipFile(path) as z:
+        files = {i.filename: z.read(i) for i in z.infolist() if not i.is_dir()}
+    if "manifest.json" not in files:
+        sys.exit(f"ERROR: {path} has no manifest.json at the top level")
+    # Bedrock manifests may carry comments or trailing commas; the ones here are plain JSON
+    manifest = json.loads(files["manifest.json"].decode("utf-8-sig"))
+    return manifest, files
+
+
+def content_hash(files: dict[str, bytes]) -> str:
+    h = hashlib.sha256()
+    for name in sorted(files):
+        if name == "manifest.json":
+            continue
+        h.update(name.encode() + b"\0" + hashlib.sha256(files[name]).digest())
+    return h.hexdigest()
+
+
+def version(manifest: dict) -> list[int]:
+    return list(manifest["header"]["version"])
+
+
+def set_version(manifest: dict, v: list[int]) -> None:
+    manifest["header"]["version"] = v
+    for module in manifest.get("modules", []):
+        module["version"] = v
+
+
+def write_zip(path: str, manifest: dict, files: dict[str, bytes]) -> None:
+    tmp = path + ".tmp"
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        z.writestr("manifest.json", json.dumps(manifest, indent=2) + "\n")
+        for name in sorted(files):
+            if name != "manifest.json":
+                z.writestr(name, files[name])
+    os.replace(tmp, path)
+
+
+def main() -> None:
+    src = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "_incoming"))
+    os.makedirs(OUT, exist_ok=True)
+    urls = []
+    for rel, name in PACKS.items():
+        path = os.path.join(src, rel)
+        dest = os.path.join(OUT, name)
+        if not os.path.exists(path):
+            print(f"skip    {name}: {rel} not in {src}")
+            if os.path.exists(dest):
+                urls.append(RAW + name)
+            continue
+        manifest, files = read_zip(path)
+        new_hash = content_hash(files)
+        if os.path.exists(dest):
+            old_manifest, old_files = read_zip(dest)
+            if content_hash(old_files) == new_hash:
+                print(f"same    {name} {'.'.join(map(str, version(old_manifest)))}")
+                urls.append(RAW + name)
+                continue
+            v = max(version(manifest), version(old_manifest))
+            if v == version(old_manifest):
+                v = v[:2] + [v[2] + 1]
+            note = "changed"
+        else:
+            v = version(manifest)
+            note = "new    "
+        set_version(manifest, v)
+        write_zip(dest, manifest, files)
+        size = os.path.getsize(dest)
+        if size > 95 * 1024 * 1024:
+            sys.exit(f"ERROR: {name} is {size >> 20} MB; GitHub refuses files over 100 MB")
+        print(f"{note} {name} {'.'.join(map(str, v))} ({size / 1048576:.1f} MB) uuid {manifest['header']['uuid']}")
+        urls.append(RAW + name)
+
+    print("\nGeyser config.yml, under advanced:")
+    print("    resource-pack-urls:")
+    for u in urls:
+        print(f"        - {u}")
+
+
+if __name__ == "__main__":
+    main()
