@@ -58,6 +58,23 @@ def read_zip(path: str) -> tuple[dict, dict[str, bytes]]:
     return manifest, files
 
 
+def shorten_paths(files: dict[str, bytes]) -> dict[str, bytes]:
+    """Keep controller file paths under 80 characters, which some Bedrock platforms need.
+
+    Only for folders where the client finds things by the identifier inside the JSON, so the file name is free.
+    Textures, models and other files are referenced by path and are never renamed.
+    """
+    out = {}
+    for name, data in files.items():
+        folder = name.split("/", 1)[0]
+        if len(name) >= 80 and folder in ("animation_controllers", "render_controllers"):
+            suffix = "_" + hashlib.sha1(name.encode()).hexdigest()[:8] + ".json"
+            stem = name.rsplit("/", 1)[1].split(".animation_controllers.json")[0].removesuffix(".json")
+            name = f"{folder}/{stem[:79 - len(folder) - 1 - len(suffix)]}{suffix}"
+        out[name] = data
+    return out
+
+
 def content_hash(files: dict[str, bytes]) -> str:
     h = hashlib.sha256()
     for name in sorted(files):
@@ -101,6 +118,7 @@ def main() -> None:
                 urls.append(RAW + name)
             continue
         manifest, files = read_zip(path)
+        files = shorten_paths(files)
         new_hash = content_hash(files)
         if os.path.exists(dest):
             old_manifest, old_files = read_zip(dest)
