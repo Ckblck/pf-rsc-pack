@@ -40,6 +40,13 @@ they come back as `application/octet-stream`.
 > GeyserDisplayEntity lo descarta (`packs.skip-local-packs`). Si cambiás las skulls custom de Geyser, copiá el
 > `player_skulls.mcpack` nuevo a `_incoming/`, corré el script, pusheá y reiniciá. Si no, las skulls nuevas se ven mal en Bedrock.
 
+### FuseCrates pets on Bedrock
+
+`bedrock/FuseCrates-ModelEngine-input.zip` holds the ModelEngine input folders of the FuseCrates pets. It is written by
+`python -m fusecrates.pack.bedrock_modelengine` in the FuseCrates repo, never by hand. The GeyserModelEngine extension
+(1.0.2+, `options.remote-input.urls`) downloads it at startup, so nothing is copied to the Geyser host. The same command
+adds the pets' files to `_incoming/.../generated_pack.zip`; after it, run `tools/publish_bedrock.py`, push, and restart Geyser once.
+
 ### Updating a pack
 
 1. Copy the new files from Geyser into `_incoming/` (same names as on the server; ModelEngine's pack goes in
