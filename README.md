@@ -24,6 +24,7 @@ they come back as `application/octet-stream`.
 | GeyserDisplayEntityPack | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/GeyserDisplayEntityPack.zip |
 | GeyserOptionalPack | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/GeyserOptionalPack.zip |
 | player_skulls (Geyser's generated skull pack) | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/player_skulls.zip |
+| FuseActions (the ACTIONS panel) | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/FuseActions.zip |
 
 > [!IMPORTANT]
 > **Every** pack must come from a URL. If even one pack is sent from Geyser's own disk (`packs/`, an extension, or

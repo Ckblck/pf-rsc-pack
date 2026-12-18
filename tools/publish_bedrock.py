@@ -39,6 +39,8 @@ PACKS = {
     # Geyser's cache/player_skulls.mcpack. Geyser still makes it on every start, so GeyserDisplayEntity's
     # packs.skip-local-packs must name it. Its UUID changes when the custom skulls change: publish it again then.
     "player_skulls.mcpack": "player_skulls.zip",
+    # The ACTIONS panel (FuseActions plugin). Built in the FuseActions repo: copy pack/FuseActions.mcpack to _incoming/.
+    "FuseActions.mcpack": "FuseActions.zip",
 }
 
 
