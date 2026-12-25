@@ -43,6 +43,21 @@ PACKS = {
     "FuseActions.mcpack": "FuseActions.zip",
 }
 
+# Folders published as a pack of their own. GeyserDisplayEntity (packs.delivery.later) leaves that pack out on a
+# player's first join, so a new player starts with 21 MB instead of 38; it comes on the next join.
+# published name -> (folder, name of the new pack, header uuid, module uuid). Never change the uuids.
+SPLIT = {
+    "FuseDungeons-Vault.zip": ("sounds/", "FuseDungeons-Sounds.zip",
+                               "3b0f6c52-8f0e-4c55-9d0a-6a1f7e2c9d41", "c1d7a9e4-52b6-4f1b-8a37-0e9b4d6f2a18"),
+}
+
+
+def split_manifest(name: str, header: str, module: str, engine: list) -> dict:
+    return {"format_version": 2,
+            "header": {"name": name, "description": "Part of FuseDungeons", "uuid": header, "version": [1, 0, 0],
+                       "min_engine_version": engine},
+            "modules": [{"type": "resources", "uuid": module, "version": [1, 0, 0]}]}
+
 
 def read_zip(path: str) -> tuple[dict, dict[str, bytes]]:
     with zipfile.ZipFile(path) as z:
@@ -106,6 +121,29 @@ def write_zip(path: str, manifest: dict, files: dict[str, bytes]) -> None:
     os.replace(tmp, path)
 
 
+def publish(name: str, manifest: dict, files: dict[str, bytes], urls: list[str]) -> None:
+    dest = os.path.join(OUT, name)
+    urls.append(RAW + name)
+    if os.path.exists(dest):
+        old_manifest, old_files = read_zip(dest)
+        if content_hash(old_files) == content_hash({**files, "manifest.json": b""}):
+            print(f"same    {name} {'.'.join(map(str, version(old_manifest)))}")
+            return
+        v = max(version(manifest), version(old_manifest))
+        if v == version(old_manifest):
+            v = v[:2] + [v[2] + 1]
+        note = "changed"
+    else:
+        v = version(manifest)
+        note = "new    "
+    set_version(manifest, v)
+    write_zip(dest, manifest, files)
+    size = os.path.getsize(dest)
+    if size > 95 * 1024 * 1024:
+        sys.exit(f"ERROR: {name} is {size >> 20} MB; GitHub refuses files over 100 MB")
+    print(f"{note} {name} {'.'.join(map(str, v))} ({size / 1048576:.1f} MB) uuid {manifest['header']['uuid']}")
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # accents in the reminder survive pipes on Windows
     src = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "_incoming"))
@@ -113,35 +151,25 @@ def main() -> None:
     urls = []
     for rel, name in PACKS.items():
         path = os.path.join(src, rel)
-        dest = os.path.join(OUT, name)
+        extra = SPLIT.get(name)
         if not os.path.exists(path):
-            print(f"skip    {name}: {rel} not in {src}")
-            if os.path.exists(dest):
-                urls.append(RAW + name)
+            for each in (name, extra[1]) if extra else (name,):
+                print(f"skip    {each}: {rel} not in {src}")
+                if os.path.exists(os.path.join(OUT, each)):
+                    urls.append(RAW + each)
             continue
         manifest, files = read_zip(path)
         files = shorten_paths(files)
-        new_hash = content_hash(files)
-        if os.path.exists(dest):
-            old_manifest, old_files = read_zip(dest)
-            if content_hash(old_files) == new_hash:
-                print(f"same    {name} {'.'.join(map(str, version(old_manifest)))}")
-                urls.append(RAW + name)
-                continue
-            v = max(version(manifest), version(old_manifest))
-            if v == version(old_manifest):
-                v = v[:2] + [v[2] + 1]
-            note = "changed"
+        if extra:
+            folder, extra_name, header, module = extra
+            moved = {n: d for n, d in files.items() if n.startswith(folder)}
+            files = {n: d for n, d in files.items() if not n.startswith(folder)}
+            publish(name, manifest, files, urls)
+            if moved:
+                engine = manifest["header"]["min_engine_version"]
+                publish(extra_name, split_manifest(extra_name[:-4], header, module, engine), moved, urls)
         else:
-            v = version(manifest)
-            note = "new    "
-        set_version(manifest, v)
-        write_zip(dest, manifest, files)
-        size = os.path.getsize(dest)
-        if size > 95 * 1024 * 1024:
-            sys.exit(f"ERROR: {name} is {size >> 20} MB; GitHub refuses files over 100 MB")
-        print(f"{note} {name} {'.'.join(map(str, v))} ({size / 1048576:.1f} MB) uuid {manifest['header']['uuid']}")
-        urls.append(RAW + name)
+            publish(name, manifest, files, urls)
 
     print("\nGeyser config.yml, under advanced:")
     print("    resource-pack-urls:")

@@ -17,6 +17,7 @@ they come back as `application/octet-stream`.
 |---|---|
 | PF_main | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/PF_main.zip |
 | FuseDungeons Vault | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/FuseDungeons-Vault.zip |
+| FuseDungeons Sounds (split from Vault by the publish script; players get it from their second join) | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/FuseDungeons-Sounds.zip |
 | GeyserModelEngine | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/GeyserModelEngine.zip |
 | FuseCrates Items | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/FuseCrates-Items.zip |
 | unicodes_guis | https://raw.githubusercontent.com/Ckblck/pf-rsc-pack/main/bedrock/unicodes_guis.zip |
