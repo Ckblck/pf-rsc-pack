@@ -41,6 +41,9 @@ PACKS = {
     "player_skulls.mcpack": "player_skulls.zip",
     # The ACTIONS panel (FuseActions plugin). Built in the FuseActions repo: copy pack/FuseActions.mcpack to _incoming/.
     "FuseActions.mcpack": "FuseActions.zip",
+    # Floor of the FuseConquer paint battles. Built in the FuseConquer repo: copy build/turf/FuseConquer-Turf.zip to
+    # _incoming/FuseConquer-Turf.mcpack.
+    "FuseConquer-Turf.mcpack": "FuseConquer-Turf.zip",
 }
 
 # Folders published as a pack of their own. GeyserDisplayEntity (packs.delivery.later) leaves that pack out on a
